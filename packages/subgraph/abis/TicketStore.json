@@ -157,7 +157,13 @@
     "type": "function"
   },
   {
-    "inputs": [],
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_owner",
+        "type": "address"
+      }
+    ],
     "name": "claimOwnership",
     "outputs": [],
     "stateMutability": "nonpayable",

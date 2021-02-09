@@ -7,13 +7,23 @@
         "type": "address"
       },
       {
-        "internalType": "contract UniswapV2Router02",
-        "name": "_router",
-        "type": "address"
+        "internalType": "string",
+        "name": "_ticketName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_ticketSymbol",
+        "type": "string"
       },
       {
         "internalType": "contract IERC20",
-        "name": "_rewardToken",
+        "name": "_ticketReward",
+        "type": "address"
+      },
+      {
+        "internalType": "contract UniswapV2Router02",
+        "name": "_router",
         "type": "address"
       }
     ],
@@ -37,31 +47,6 @@
       }
     ],
     "name": "OwnershipTransferred",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": false,
-        "internalType": "contract IERC20",
-        "name": "token",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "uint256",
-        "name": "amount",
-        "type": "uint256"
-      },
-      {
-        "indexed": false,
-        "internalType": "address",
-        "name": "to",
-        "type": "address"
-      }
-    ],
-    "name": "WithdrawFees",
     "type": "event"
   },
   {
@@ -93,6 +78,19 @@
     "name": "appointJuicer",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "budgetOwner",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {
@@ -164,6 +162,13 @@
   },
   {
     "inputs": [],
+    "name": "issueTickets",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "juicer",
     "outputs": [
       {
@@ -219,40 +224,6 @@
         "type": "uint256"
       },
       {
-        "internalType": "contract IJuicer",
-        "name": "_juicer",
-        "type": "address"
-      }
-    ],
-    "name": "redeemTickets",
-    "outputs": [
-      {
-        "internalType": "contract IERC20",
-        "name": "_rewardToken",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "_issuer",
-        "type": "address"
-      },
-      {
-        "internalType": "uint256",
-        "name": "_amount",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "_minRewardAmount",
-        "type": "uint256"
-      },
-      {
         "internalType": "uint256",
         "name": "_minSwappedAmount",
         "type": "uint256"
@@ -283,6 +254,81 @@
         "internalType": "contract UniswapV2Router02",
         "name": "",
         "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_budgetOwner",
+        "type": "address"
+      }
+    ],
+    "name": "setBudgetOwner",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_budgetId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "_amount",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "_beneficiary",
+        "type": "address"
+      }
+    ],
+    "name": "tapBudget",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "ticketName",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "",
+        "type": "string"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "ticketReward",
+    "outputs": [
+      {
+        "internalType": "contract IERC20",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "ticketSymbol",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "",
+        "type": "string"
       }
     ],
     "stateMutability": "view",
