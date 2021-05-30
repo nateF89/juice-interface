@@ -150,7 +150,7 @@ const tests = {
             preferConverted: false
           }
         ],
-        revert: "ModStore::setPaymentMods: BAD_MOD_PERCENT"
+        revert: "ModStore::setPaymentMods: BAD_TOTAL_PERCENT"
       })
     },
     {
@@ -248,10 +248,14 @@ module.exports = function() {
         // Get the stored payment mods value.
         const storedProjectMods = await this.contract.paymentMods(projectId);
 
-        // Expect an event to have been emitted.
-        expect(tx)
-          .to.emit(this.contract, "SetPaymentMods")
-          .withArgs(projectId, storedProjectMods, caller.address);
+        // Expect an event to have been emitted for each mod.
+        await Promise.all(
+          storedProjectMods.map(mod =>
+            expect(tx)
+              .to.emit(this.contract, "SetPaymentMod")
+              .withArgs(projectId, mod, caller.address)
+          )
+        );
 
         // Expect there to be the same number of stored mods.
         expect(mods.length).equal(storedProjectMods.length);
