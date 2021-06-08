@@ -64,8 +64,8 @@ const tests = {
       description: "first funding cycle",
       fn: testTemplate({
         expectation: {
-          currentId: 1,
-          currentNumber: 1
+          id: 1,
+          number: 1
         }
       })
     },
@@ -91,8 +91,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(78),
         expectation: {
-          currentNumber: 1,
-          currentId: 1
+          number: 1,
+          id: 1
         }
       })
     },
@@ -123,8 +123,40 @@ const tests = {
         ],
         fastforward: BigNumber.from(79),
         expectation: {
-          currentNumber: 1,
-          currentId: 1
+          number: 1,
+          id: 1
+        }
+      })
+    },
+    {
+      description: "immediately at the start of the second funding cycle",
+      fn: testTemplate({
+        preconfigure: {
+          duration: BigNumber.from(80)
+        },
+        ops: [
+          {
+            type: "configure",
+            projectId: 1,
+            configureActiveFundingCycle: false,
+            // The below properties don't affect this test.
+            target: BigNumber.from(120),
+            currency: BigNumber.from(1),
+            duration: BigNumber.from(80),
+            discountRate: BigNumber.from(180),
+            fee: BigNumber.from(42),
+            metadata: BigNumber.from(92),
+            ballot: {
+              // Active
+              state: BigNumber.from(0),
+              fundingCycleId: 2
+            }
+          }
+        ],
+        fastforward: BigNumber.from(80),
+        expectation: {
+          number: 2,
+          id: 2
         }
       })
     },
@@ -155,8 +187,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(81),
         expectation: {
-          currentNumber: 2,
-          currentId: 2
+          number: 2,
+          id: 2
         }
       })
     },
@@ -187,8 +219,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(80),
         expectation: {
-          currentNumber: 2,
-          currentId: 2
+          number: 2,
+          id: 2
         }
       })
     },
@@ -219,8 +251,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(320),
         expectation: {
-          currentNumber: 5,
-          currentId: 0
+          number: 5,
+          id: 0
         }
       })
     },
@@ -228,14 +260,13 @@ const tests = {
       description: "during first funding cycle, configuring the active cycle",
       fn: testTemplate({
         preconfigure: {
-          duration: BigNumber.from(80),
-          configureActiveFundingCycle: true
+          duration: BigNumber.from(80)
         },
         ops: [
           {
             type: "configure",
             projectId: 1,
-            configureActiveFundingCycle: false,
+            configureActiveFundingCycle: true,
             // The below properties don't affect this test.
             target: BigNumber.from(120),
             currency: BigNumber.from(1),
@@ -252,8 +283,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(78),
         expectation: {
-          currentNumber: 1,
-          currentId: 1
+          number: 1,
+          id: 1
         }
       })
     },
@@ -286,8 +317,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(80),
         expectation: {
-          currentNumber: 2,
-          currentId: 2
+          number: 2,
+          id: 2
         }
       })
     },
@@ -308,8 +339,8 @@ const tests = {
         },
         fastforward: BigNumber.from(80),
         expectation: {
-          currentNumber: 1,
-          currentId: 1
+          number: 1,
+          id: 1
         }
       })
     },
@@ -362,8 +393,8 @@ const tests = {
         ],
         fastforward: BigNumber.from(30),
         expectation: {
-          currentNumber: 1,
-          currentId: 1
+          number: 1,
+          id: 1
         }
       })
     },
@@ -396,8 +427,8 @@ const tests = {
         // Fast forward past the full duration.
         fastforward: BigNumber.from(52),
         expectation: {
-          currentNumber: 3,
-          currentId: 0
+          number: 3,
+          id: 0
         }
       })
     },
@@ -430,8 +461,8 @@ const tests = {
         // Fast forward past the full duration.
         fastforward: BigNumber.from(52),
         expectation: {
-          currentNumber: 3,
-          currentId: 0
+          number: 3,
+          id: 0
         }
       })
     },
@@ -464,8 +495,8 @@ const tests = {
         // Fast forward past the full duration.
         fastforward: BigNumber.from(52),
         expectation: {
-          currentNumber: 3,
-          currentId: 0
+          number: 3,
+          id: 0
         }
       })
     },
@@ -477,8 +508,8 @@ const tests = {
           discountRate: BigNumber.from(0)
         },
         expectation: {
-          currentNumber: 1,
-          currentId: 1
+          number: 1,
+          id: 1
         }
       })
     }
@@ -502,7 +533,7 @@ const tests = {
           duration: BigNumber.from(42)
         },
         fastforward: BigNumber.from(42),
-        revert: "FundingCycles::getCurrent: NON_RECURRING"
+        revert: "FundingCycles::_mockFundingCycleAfter: NON_RECURRING"
       })
     }
   ]
@@ -595,10 +626,8 @@ module.exports = function() {
         );
 
         // Expect the stored values to match what's expected.
-        expect(storedCurrentFundingCycle.id).to.equal(expectation.currentId);
-        expect(storedCurrentFundingCycle.number).to.equal(
-          expectation.currentNumber
-        );
+        expect(storedCurrentFundingCycle.id).to.equal(expectation.id);
+        expect(storedCurrentFundingCycle.number).to.equal(expectation.number);
       });
     });
   });
