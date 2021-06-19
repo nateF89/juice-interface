@@ -26,7 +26,7 @@ const tests = {
       description: "zero address beneficiary",
       fn: () => ({
         beneficiary: constants.AddressZero,
-        revert: "Juicer::pay: BAD_AMOUNT"
+        revert: "Juicer::pay: ZERO_ADDRESS"
       })
     }
   ]
@@ -80,7 +80,8 @@ const executeFn = ({
   );
 };
 
-const check = ({ contract, fn, args, value }) => async () => {
+const check = ({ condition, contract, fn, args, value }) => async () => {
+  if (condition !== undefined && !condition) return;
   const storedVal = await contract[fn](...args);
   expect(storedVal).to.equal(value);
 };
@@ -181,6 +182,7 @@ const ops = ({ deployer, mockContracts, targetContract }) => custom => {
       revert
     }),
     check({
+      condition: !revert,
       contract: targetContract,
       fn: "balanceOf",
       args: [projectId],
