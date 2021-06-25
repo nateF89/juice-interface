@@ -1,5 +1,5 @@
 /** 
-  Project's can set payment mods, which allow payouts to automatically
+  Project's can set payment mods, which allow payouts to automatically be
   sent to either an address, another project on Juice, or a contract that inherits from IModAllocator.
 
   A payout mod can be locked until a specified timestamp, which prevents it from being removed while
@@ -104,7 +104,10 @@ module.exports = async ({
           {
             target,
             currency,
-            duration: randomBigNumberFn({ min: 1, max: constants.MaxUint8 }),
+            duration: randomBigNumberFn({
+              min: BigNumber.from(1),
+              max: constants.MaxUint8
+            }),
             discountRate: randomBigNumberFn({ max: constants.MaxPercent }),
             ballot: constants.AddressZero
           },
@@ -246,7 +249,10 @@ module.exports = async ({
           {
             target,
             currency,
-            duration: randomBigNumberFn({ min: 10, max: constants.MaxUint24 }),
+            duration: randomBigNumberFn({
+              min: BigNumber.from(1),
+              max: constants.MaxUint16
+            }),
             discountRate: randomBigNumberFn({ max: constants.MaxPercent }),
             ballot: constants.AddressZero
           },
