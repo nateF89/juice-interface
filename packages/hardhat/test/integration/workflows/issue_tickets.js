@@ -99,7 +99,7 @@ module.exports = async ({
         ]
       }),
     /**
-      The owner should not have issued tickets.initially
+      The owner should not have issued tickets initially.
     */
     () =>
       checkFn({
