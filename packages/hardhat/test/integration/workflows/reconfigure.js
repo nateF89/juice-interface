@@ -41,7 +41,7 @@ module.exports = async ({
     max: BigNumber.from(10000)
   });
   const cycleLimit1 = randomBigNumberFn({
-    max: constants.MaxUint8
+    max: constants.MaxCycleLimit
   });
   const discountRate1 = randomBigNumberFn({ max: constants.MaxPercent });
   const ballot1 = constants.AddressZero;
@@ -60,7 +60,7 @@ module.exports = async ({
     max: constants.MaxUint16
   });
   const cycleLimit2 = randomBigNumberFn({
-    max: constants.MaxUint8
+    max: constants.MaxCycleLimit
   });
   const discountRate2 = randomBigNumberFn({ max: constants.MaxPercent });
   const ballot2 = constants.AddressZero;
@@ -412,6 +412,62 @@ module.exports = async ({
           discountRate1,
           expectedTapped,
           expectedPackedMetadata1
+        ]
+      }),
+    /**
+      The first funding cycle should still be the current.
+    */
+    ({ local: { originalTimeMark, configuredTimeMark } }) =>
+      checkFn({
+        contract: contracts.fundingCycles,
+        fn: "getCurrentOf",
+        args: [expectedProjectId],
+        expect: [
+          expectedFundingCycleId1,
+          expectedProjectId,
+          expectedFundingCycleNumber1,
+          expectedBasedOn,
+          configuredTimeMark,
+          cycleLimit1,
+          weight,
+          ballot1,
+          // The start time should stay the same.
+          originalTimeMark,
+          duration1,
+          target1,
+          currency1,
+          fee,
+          discountRate1,
+          expectedTapped,
+          expectedPackedMetadata1
+        ]
+      }),
+    /**
+      The second funding cycle should be queued.
+    */
+    ({ local: { originalTimeMark }, timeMark }) =>
+      checkFn({
+        contract: contracts.fundingCycles,
+        fn: "getQueuedOf",
+        args: [expectedProjectId],
+        expect: [
+          expectedFundingCycleId2,
+          expectedProjectId,
+          expectedFundingCycleNumber2,
+          expectedFundingCycleId1,
+          timeMark,
+          cycleLimit2,
+          weight.mul(discountRate1).div(constants.MaxPercent),
+          ballot2,
+          // The start time should be one duration after the initial start.
+          originalTimeMark.add(duration1.mul(86400)),
+          duration2,
+          target2,
+          currency2,
+          fee,
+          discountRate2,
+          expectedTapped,
+          expectedPackedMetadata2
         ]
       })
   ];
