@@ -36,12 +36,13 @@ module.exports = [
       // The owner of the project that will reconfigure with a ballot.
       const owner = randomSignerFn();
 
-      // Use a ballot that has a fixed approval time one its duration passes.
+      // Use a ballot that fails exactly halfway through its duration.
       const ballot = await deployContractFn("ExampleFailingFundingCycleBallot");
 
       // The duration of the funding cycle should be less than the ballot duration
       const duration1 = randomBigNumberFn({
-        min: BigNumber.from(1),
+        // Fails after half.
+        min: (await ballot.duration()).div(86400).div(2),
         // The ballot duration is in seconds, but duration is in days.
         max: (await ballot.duration()).div(86400).sub(1)
       });
@@ -154,6 +155,22 @@ module.exports = [
     }
   },
   {
+    description: "The funding cycle ballot state should be in standby",
+    fn: ({
+      contracts,
+      checkFn,
+      randomSignerFn,
+      local: { expectedProjectId }
+    }) =>
+      checkFn({
+        caller: randomSignerFn(),
+        contract: contracts.fundingCycles,
+        fn: "currentBallotStateOf",
+        args: [expectedProjectId],
+        expect: 3
+      })
+  },
+  {
     description: "Reconfiguring should create a new funding cycle",
     fn: async ({
       constants,
@@ -229,6 +246,22 @@ module.exports = [
     }
   },
   {
+    description: "The funding cycle ballot state should be active",
+    fn: ({
+      contracts,
+      checkFn,
+      randomSignerFn,
+      local: { expectedProjectId }
+    }) =>
+      checkFn({
+        caller: randomSignerFn(),
+        contract: contracts.fundingCycles,
+        fn: "currentBallotStateOf",
+        args: [expectedProjectId],
+        expect: 1
+      })
+  },
+  {
     description: "The queued funding cycle should have the reconfiguration",
     fn: async ({
       constants,
@@ -260,8 +293,7 @@ module.exports = [
       // This is how many cycles can pass while the ballot is active and waiting for approval.
       const cycleCountDuringBallot = (await ballot.duration())
         .div(86400)
-        .div(duration1)
-        .add(1);
+        .div(duration1);
       let expectedPackedMetadata2 = BigNumber.from(0);
       expectedPackedMetadata2 = expectedPackedMetadata2.add(
         reconfigurationBondingCurveRate2
@@ -279,7 +311,7 @@ module.exports = [
       const expectedFee = await contracts.juicer.fee();
 
       let expectedPostBallotWeight = expectedInititalWeight;
-      for (let i = 0; i < cycleCountDuringBallot; i += 1) {
+      for (let i = 0; i < cycleCountDuringBallot.add(1); i += 1) {
         expectedPostBallotWeight = expectedPostBallotWeight
           .mul(discountRate1)
           .div(constants.MaxPercent);
@@ -293,7 +325,7 @@ module.exports = [
         expect: [
           expectedFundingCycleId2,
           expectedProjectId,
-          expectedFundingCycleNumber1.add(cycleCountDuringBallot),
+          expectedFundingCycleNumber1.add(cycleCountDuringBallot).add(1),
           expectedFundingCycleId1,
           timeMark,
           cycleLimit2,
@@ -301,7 +333,7 @@ module.exports = [
           ballot2,
           // The start time should be two duration after the initial start.
           originalTimeMark.add(
-            duration1.mul(86400).mul(cycleCountDuringBallot)
+            duration1.mul(86400).mul(cycleCountDuringBallot.add(1))
           ),
           duration2,
           target2,
@@ -403,10 +435,41 @@ module.exports = [
     }
   },
   {
-    description:
-      "The ballot should not yet be approved at the end of the funding cycle",
+    description: "The funding cycle ballot state should still be active",
+    fn: ({
+      contracts,
+      checkFn,
+      randomSignerFn,
+      local: { expectedProjectId }
+    }) =>
+      checkFn({
+        caller: randomSignerFn(),
+        contract: contracts.fundingCycles,
+        fn: "currentBallotStateOf",
+        args: [expectedProjectId],
+        expect: 1
+      })
+  },
+  {
+    description: "Fastforward to the end of the funding cycle",
     fn: ({ fastforwardFn, local: { duration1 } }) =>
       fastforwardFn(duration1.mul(86400))
+  },
+  {
+    description: "The funding cycle ballot state should be failed",
+    fn: ({
+      contracts,
+      checkFn,
+      randomSignerFn,
+      local: { expectedProjectId }
+    }) =>
+      checkFn({
+        caller: randomSignerFn(),
+        contract: contracts.fundingCycles,
+        fn: "currentBallotStateOf",
+        args: [expectedProjectId],
+        expect: 2
+      })
   },
   {
     description:
@@ -470,7 +533,7 @@ module.exports = [
       // Add random padding to comfortably fit the fast forward within the next cycle.
       fastforwardFn(
         duration1
-          .mul(cycleCountDuringBallot.sub(1))
+          .mul(cycleCountDuringBallot)
           .mul(86400)
           .add(
             randomBigNumberFn({
@@ -479,6 +542,22 @@ module.exports = [
             })
           )
       )
+  },
+  {
+    description: "The funding cycle ballot state should still be failed",
+    fn: ({
+      contracts,
+      checkFn,
+      randomSignerFn,
+      local: { expectedProjectId }
+    }) =>
+      checkFn({
+        caller: randomSignerFn(),
+        contract: contracts.fundingCycles,
+        fn: "currentBallotStateOf",
+        args: [expectedProjectId],
+        expect: 2
+      })
   },
   {
     description:
@@ -512,17 +591,71 @@ module.exports = [
         expect: [
           BigNumber.from(0),
           expectedProjectId,
-          expectedFundingCycleNumber1.add(cycleCountDuringBallot),
+          expectedFundingCycleNumber1.add(cycleCountDuringBallot).add(1),
           expectedFundingCycleId1,
           originalTimeMark,
-          cycleLimit1.eq(0) || cycleCountDuringBallot.gt(cycleLimit1)
+          cycleLimit1.eq(0) || cycleCountDuringBallot.add(1).gt(cycleLimit1)
             ? BigNumber.from(0)
-            : cycleLimit1.sub(cycleCountDuringBallot),
+            : cycleLimit1.sub(cycleCountDuringBallot.add(1)),
           // one before.
           expectedPostBallotWeight,
           ballot.address,
           originalTimeMark.add(
-            duration1.mul(86400).mul(cycleCountDuringBallot)
+            duration1.mul(86400).mul(cycleCountDuringBallot.add(1))
+          ),
+          duration1,
+          target1,
+          BigNumber.from(currency),
+          expectedFee,
+          discountRate1,
+          BigNumber.from(0),
+          expectedPackedMetadata1
+        ]
+      })
+  },
+  {
+    description: "The queued funding cycle should not have the reconfiguration",
+    fn: ({
+      contracts,
+      checkFn,
+      BigNumber,
+      randomSignerFn,
+      constants,
+      local: {
+        expectedProjectId,
+        expectedFundingCycleId1,
+        expectedFundingCycleNumber1,
+        cycleCountDuringBallot,
+        originalTimeMark,
+        duration1,
+        cycleLimit1,
+        ballot,
+        target1,
+        discountRate1,
+        expectedPackedMetadata1,
+        expectedPostBallotWeight,
+        expectedFee
+      }
+    }) =>
+      checkFn({
+        caller: randomSignerFn(),
+        contract: contracts.fundingCycles,
+        fn: "getQueuedOf",
+        args: [expectedProjectId],
+        expect: [
+          BigNumber.from(0),
+          expectedProjectId,
+          expectedFundingCycleNumber1.add(cycleCountDuringBallot).add(2),
+          expectedFundingCycleId1,
+          originalTimeMark,
+          cycleLimit1.lt(1) || cycleCountDuringBallot.add(1).gt(cycleLimit1)
+            ? BigNumber.from(0)
+            : cycleLimit1.sub(cycleCountDuringBallot.add(1)).sub(1),
+          // one before.
+          expectedPostBallotWeight.mul(discountRate1).div(constants.MaxPercent),
+          ballot.address,
+          originalTimeMark.add(
+            duration1.mul(86400).mul(cycleCountDuringBallot.add(2))
           ),
           duration1,
           target1,
@@ -597,17 +730,17 @@ module.exports = [
         expect: [
           expectedFundingCycleId3,
           expectedProjectId,
-          expectedFundingCycleNumber1.add(cycleCountDuringBallot),
+          expectedFundingCycleNumber1.add(cycleCountDuringBallot).add(1),
           expectedFundingCycleId1,
           originalTimeMark,
-          cycleLimit1.eq(0) || cycleCountDuringBallot.gt(cycleLimit1)
+          cycleLimit1.eq(0) || cycleCountDuringBallot.add(1).gt(cycleLimit1)
             ? BigNumber.from(0)
-            : cycleLimit1.sub(cycleCountDuringBallot),
+            : cycleLimit1.sub(cycleCountDuringBallot.add(1)),
           // one before.
           expectedPostBallotWeight,
           ballot.address,
           originalTimeMark.add(
-            duration1.mul(86400).mul(cycleCountDuringBallot)
+            duration1.mul(86400).mul(cycleCountDuringBallot.add(1))
           ),
           duration1,
           target1,
