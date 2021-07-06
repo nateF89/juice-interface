@@ -16,6 +16,81 @@
     "type": "constructor"
   },
   {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "projectId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "memo",
+        "type": "string"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      }
+    ],
+    "name": "DeployAddress",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "account",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "beneficiary",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "preferUnstakedTickets",
+        "type": "bool"
+      }
+    ],
+    "name": "SetPayerPreferences",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "projectId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "contract ITerminal",
+        "name": "terminal",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      }
+    ],
+    "name": "SetTerminal",
+    "type": "event"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -23,7 +98,7 @@
         "type": "uint256"
       }
     ],
-    "name": "addresses",
+    "name": "addressesOf",
     "outputs": [
       {
         "internalType": "contract IDirectPaymentAddress[]",
@@ -42,7 +117,7 @@
         "type": "address"
       }
     ],
-    "name": "beneficiaries",
+    "name": "beneficiaryOf",
     "outputs": [
       {
         "internalType": "address",
@@ -85,25 +160,6 @@
     "type": "function"
   },
   {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "name": "preferUnstakedTickets",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
     "inputs": [],
     "name": "projects",
     "outputs": [
@@ -125,7 +181,7 @@
       },
       {
         "internalType": "bool",
-        "name": "_preferClaimedTickets",
+        "name": "_preferUnstakedTickets",
         "type": "bool"
       }
     ],
@@ -160,12 +216,31 @@
         "type": "uint256"
       }
     ],
-    "name": "terminals",
+    "name": "terminalOf",
     "outputs": [
       {
         "internalType": "contract ITerminal",
         "name": "",
         "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "unstakedTicketsPreferenceOf",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
       }
     ],
     "stateMutability": "view",
