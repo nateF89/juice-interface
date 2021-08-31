@@ -97,7 +97,7 @@ export function RedeemActivity({
                 {e.timestamp && (
                   <div
                     style={{
-                      ...smallHeaderStyle,
+                      ...smallHeaderStyle(colors),
                       textAlign: 'right',
                       color: colors.text.secondary,
                     }}
@@ -107,7 +107,7 @@ export function RedeemActivity({
                 )}
                 <div
                   style={{
-                    ...smallHeaderStyle,
+                    ...smallHeaderStyle(colors),
                     color: colors.text.secondary,
                     marginTop: '.3rem',
                     lineHeight: contentLineHeight,
