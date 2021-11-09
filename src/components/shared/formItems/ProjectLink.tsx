@@ -10,9 +10,8 @@ export default function ProjectLink({
   return (
     <Form.Item
       name={name}
-      label={hideLabel ? undefined : 'Link (optional)'}
-      extra="Add a URL that points to where someone could find more information about
-        your project."
+      label={hideLabel ? undefined : 'Website (optional)'}
+      extra="Your project's website."
       {...formItemProps}
     >
       <Input
