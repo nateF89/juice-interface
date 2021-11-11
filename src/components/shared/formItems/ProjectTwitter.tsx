@@ -10,7 +10,7 @@ export default function ProjectTwitter({
   return (
     <Form.Item
       name={name}
-      label={hideLabel ? undefined : 'Twitter (optional)'}
+      label={hideLabel ? undefined : 'Twitter'}
       extra="Add your project's Twitter handle."
       {...formItemProps}
     >
