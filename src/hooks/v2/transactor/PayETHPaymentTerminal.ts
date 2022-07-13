@@ -8,6 +8,7 @@ import { TransactorInstance } from '../../Transactor'
 import { ETH_TOKEN_ADDRESS } from 'constants/v2/juiceboxTokens'
 
 const DEFAULT_DELEGATE_METADATA = 0
+const DEFAULT_MIN_RETURNED_TOKENS = 0 // TODO will need a field for this in V2ConfirmPayOwnerModal
 
 type PayV2ProjectTx = TransactorInstance<{
   memo: string
@@ -19,7 +20,6 @@ type PayV2ProjectTx = TransactorInstance<{
 export function usePayETHPaymentTerminalTx(): PayV2ProjectTx {
   const { transactor, contracts } = useContext(V2UserContext)
   const { projectId } = useContext(V2ProjectContext)
-  const minReturnedTokens = 0 // TODO will need a field for this in V2ConfirmPayOwnerModal
 
   return ({ memo, preferClaimedTokens, beneficiary, value }, txOpts) => {
     if (
@@ -33,14 +33,14 @@ export function usePayETHPaymentTerminalTx(): PayV2ProjectTx {
     }
 
     return transactor(
-      contracts?.JBETHPaymentTerminal,
+      contracts.JBETHPaymentTerminal,
       'pay',
       [
         projectId,
         value,
         ETH_TOKEN_ADDRESS,
         beneficiary,
-        minReturnedTokens,
+        DEFAULT_MIN_RETURNED_TOKENS, // minReturnedTokens
         preferClaimedTokens,
         memo || '',
         DEFAULT_DELEGATE_METADATA, //delegateMetadata
