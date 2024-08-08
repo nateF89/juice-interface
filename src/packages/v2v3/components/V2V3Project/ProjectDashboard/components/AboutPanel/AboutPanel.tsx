@@ -1,7 +1,7 @@
 import { t } from '@lingui/macro'
+import { EmptyScreen } from 'components/Project/ProjectTabs/EmptyScreen'
 import { RichPreview } from 'components/RichPreview/RichPreview'
 import { useAboutPanel } from 'packages/v2v3/components/V2V3Project/ProjectDashboard/hooks/useAboutPanel'
-import { EmptyScreen } from '../EmptyScreen'
 
 export const AboutPanel = () => {
   const { description } = useAboutPanel()
