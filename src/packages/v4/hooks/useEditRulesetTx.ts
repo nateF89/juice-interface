@@ -6,7 +6,7 @@ import { useCallback, useContext } from 'react'
 import { transformEditCycleFormFieldsToTxArgs } from '../utils/editRuleset'
 import { EditCycleFormFields } from '../views/V4ProjectSettings/EditCyclePage/EditCycleFormFields'
 
-export interface EditRulesetTxOpts {
+export interface EditMetadataTxOpts {
   onTransactionPending: (hash: `0x${string}`) => void
   onTransactionConfirmed: () => void 
   onTransactionError: (error: Error) => void
@@ -30,7 +30,7 @@ export function useEditRulesetTx() {
       onTransactionPending: onTransactionPendingCallback,
       onTransactionConfirmed: onTransactionConfirmedCallback,
       onTransactionError: onTransactionErrorCallback,
-    }: EditRulesetTxOpts
+    }: EditMetadataTxOpts
   ) => {
       if (
         !contracts.controller.data ||
