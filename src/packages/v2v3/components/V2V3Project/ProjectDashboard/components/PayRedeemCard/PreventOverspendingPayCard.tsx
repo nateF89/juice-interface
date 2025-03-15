@@ -32,7 +32,7 @@ export function PreventOverspendingPayCard() {
           })}
         </div>
       )}
-      <span className="mt-4 mb-2 font-normal text-grey-500"><Trans>You pay Ξ{cartPayAmount ?? 0}</Trans></span>
+      <span className="mt-4 mb-2 font-normal text-grey-500 dark:text-grey-300"><Trans>You pay Ξ{cartPayAmount ?? 0}</Trans></span>
     </div>
   )
 }
